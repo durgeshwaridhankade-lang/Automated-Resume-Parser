@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ candidate.name }} | Resume Parser</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topbar"><div><span class="brand-mark">RP</span><span class="brand">Resume Parser</span></div><a class="back" href="{{ url_for('index') }}">← Dashboard</a></header>
+<main class="container detail-container"><section class="panel">
+<p class="eyebrow">CANDIDATE PROFILE</p><h1>{{ candidate.name }}</h1><p class="muted">Uploaded {{ candidate.created_at.strftime('%d %b %Y, %I:%M %p') }} · {{ candidate.resume_filename }}</p>
+<div class="details-grid"><div><label>Email</label><p>{{ candidate.email or "Not identified" }}</p></div><div><label>Phone</label><p>{{ candidate.phone or "Not identified" }}</p></div></div>
+<h2>Skills</h2><div class="chips large">{% for skill in candidate.skill_list() %}<span>{{ skill }}</span>{% else %}<p>No skills identified.</p>{% endfor %}</div>
+<h2>Education</h2><p>{{ candidate.education }}</p>
+<h2>Extracted resume text</h2><pre class="resume-text">{{ candidate.extracted_text }}</pre>
+<form method="post" action="{{ url_for('delete_candidate', candidate_id=candidate.id) }}" onsubmit="return confirm('Delete this candidate record?')"><button class="danger" type="submit">Delete candidate</button></form>
+</section></main></body></html>

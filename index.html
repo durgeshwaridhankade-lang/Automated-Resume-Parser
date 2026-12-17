@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume Parser | Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar"><div><span class="brand-mark">RP</span><span class="brand">Resume Parser</span></div><span class="sub">Candidate management dashboard</span></header>
+<main class="container">
+  <section class="hero"><div><p class="eyebrow">SMART RECRUITMENT TOOL</p><h1>Automated Resume Parser</h1><p>Upload resumes, extract candidate information, and search your talent database.</p></div><div class="hero-icon">CV</div></section>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+  <section class="panel">
+    <div class="section-heading"><div><h2>Upload a resume</h2><p>Supported formats: PDF and DOCX · Maximum size: 10 MB</p></div></div>
+    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" class="upload-form">
+      <input type="file" name="resume" accept=".pdf,.docx" required>
+      <button type="submit">Upload &amp; Parse</button>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="section-heading"><div><h2>Candidate database</h2><p>{{ candidates|length }} matching candidate(s)</p></div></div>
+    <form method="get" class="search-form"><input type="search" name="q" value="{{ q }}" placeholder="Search by name, email, skill, or education"><button type="submit">Search</button>{% if q %}<a href="{{ url_for('index') }}" class="clear">Clear</a>{% endif %}</form>
+    {% if candidates %}
+    <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Email</th><th>Skills</th><th>Education</th><th>Resume</th></tr></thead><tbody>
+    {% for c in candidates %}<tr>
+      <td><a class="candidate-name" href="{{ url_for('candidate_detail', candidate_id=c.id) }}">{{ c.name }}</a><small>{{ c.phone or "Phone not found" }}</small></td>
+      <td>{{ c.email or "—" }}</td><td><div class="chips">{% for skill in c.skill_list()[:5] %}<span>{{ skill }}</span>{% endfor %}{% if c.skill_list()|length > 5 %}<span>+{{ c.skill_list()|length - 5 }}</span>{% endif %}</div></td>
+      <td>{{ c.education[:100] }}{% if c.education|length > 100 %}…{% endif %}</td><td>{{ c.resume_filename }}</td>
+    </tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty"><div class="empty-icon">⌕</div><strong>No candidates found</strong><p>Upload a resume or try another search.</p></div>{% endif %}
+  </section>
+  <footer>Automated Resume Parser · Python · Flask · PostgreSQL · spaCy</footer>
+</main>
+</body></html>
